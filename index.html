@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="description" content="An interactive, visual lab for exploring set operations and discrete structures.">
+  <title>SETX — Set Operations Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      startup: { typeset: false },
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      options: { renderActions: { addMenu: [] } }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="SETX home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <span>SET<span class="brand-accent">X</span></span>
+      </a>
+      <div class="topbar-title">Set Operations Lab</div>
+      <a class="topbar-link" href="#about">About this project <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="live-dot"></span> DISCRETE STRUCTURES · INTERACTIVE LAB</div>
+        <h1 id="page-title">Sets, made <span>visible.</span></h1>
+        <p>Explore how two sets relate. Enter your elements, choose an operation, and see the logic unfold.</p>
+      </section>
+
+      <section class="workspace" aria-label="Set operations workspace">
+        <article class="panel visual-panel" aria-labelledby="visual-title">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">VISUAL MODEL</div>
+              <h2 id="visual-title">Venn diagram</h2>
+            </div>
+            <span class="operation-pill" id="visual-operation">Union</span>
+          </div>
+
+          <div class="diagram-area" id="diagram-area">
+            <div class="venn-stage" id="venn-stage">
+              <svg class="venn-svg" id="venn-svg" viewBox="0 0 440 300" role="img" aria-label="Venn diagram showing sets A and B">
+                <defs>
+                  <clipPath id="clip-a"><circle cx="175" cy="150" r="108"></circle></clipPath>
+                  <clipPath id="clip-b"><circle cx="265" cy="150" r="108"></circle></clipPath>
+                  <mask id="outside-a" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="300">
+                    <rect width="440" height="300" fill="white"></rect>
+                    <circle cx="175" cy="150" r="108" fill="black"></circle>
+                  </mask>
+                  <mask id="outside-b" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="300">
+                    <rect width="440" height="300" fill="white"></rect>
+                    <circle cx="265" cy="150" r="108" fill="black"></circle>
+                  </mask>
+                </defs>
+                <circle class="venn-base venn-base-a" cx="175" cy="150" r="108"></circle>
+                <circle class="venn-base venn-base-b" cx="265" cy="150" r="108"></circle>
+                <circle class="venn-region region-a-only" data-region="a-only" cx="175" cy="150" r="108" clip-path="url(#clip-a)" mask="url(#outside-b)"></circle>
+                <circle class="venn-region region-intersection" data-region="intersection" cx="175" cy="150" r="108" clip-path="url(#clip-b)"></circle>
+                <circle class="venn-region region-b-only" data-region="b-only" cx="265" cy="150" r="108" clip-path="url(#clip-b)" mask="url(#outside-a)"></circle>
+                <circle class="venn-outline venn-outline-a" cx="175" cy="150" r="108"></circle>
+                <circle class="venn-outline venn-outline-b" cx="265" cy="150" r="108"></circle>
+                <text class="venn-label label-a" x="130" y="154">A</text>
+                <text class="venn-label label-b" x="310" y="154">B</text>
+                <text class="venn-center-label" id="venn-center-label" x="220" y="154" text-anchor="middle"></text>
+              </svg>
+              <div class="diagram-note" id="diagram-note" aria-live="polite">Choose an operation to highlight its region.</div>
+            </div>
+            <div class="logic-visual hidden" id="logic-visual" aria-live="polite"></div>
+            <div class="product-visual hidden" id="product-visual" aria-live="polite"></div>
+          </div>
+
+          <div class="diagram-legend" aria-label="Diagram legend">
+            <span><i class="legend-dot legend-a"></i> Set A</span>
+            <span><i class="legend-dot legend-b"></i> Set B</span>
+            <span><i class="legend-dot legend-i"></i> Intersection</span>
+          </div>
+          <p class="visual-hint" id="visual-hint">The shaded area shows which elements belong to the selected operation.</p>
+        </article>
+
+        <article class="panel controls-panel" aria-labelledby="controls-title">
+          <div class="panel-heading controls-heading">
+            <div>
+              <div class="section-kicker">YOUR INPUT</div>
+              <h2 id="controls-title">Define your sets</h2>
+            </div>
+            <button class="text-button" type="button" id="example-button"><span aria-hidden="true">✦</span> Try an example</button>
+          </div>
+
+          <div class="set-inputs">
+            <label class="set-field set-field-a" for="set-a-input">
+              <span class="field-topline"><span class="set-symbol">A</span><span>Set A</span><span class="field-helper">comma separated</span></span>
+              <input id="set-a-input" name="setA" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 1, 2, 3, 4" aria-describedby="input-help error-message">
+            </label>
+            <label class="set-field set-field-b" for="set-b-input">
+              <span class="field-topline"><span class="set-symbol">B</span><span>Set B</span><span class="field-helper">comma separated</span></span>
+              <input id="set-b-input" name="setB" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 3, 4, 5, 6" aria-describedby="input-help error-message">
+            </label>
+          </div>
+          <p class="input-help" id="input-help">Use numbers, words, or a mix. Duplicates are removed automatically. Type <code>∅</code> for an empty set.</p>
+
+          <fieldset class="operation-fieldset">
+            <legend>Choose an operation</legend>
+            <div class="operation-grid" id="operation-grid">
+              <label class="operation-option"><input type="radio" name="operation" value="union" checked><span class="operation-card"><span class="operation-symbol">A ∪ B</span><span class="operation-name">Union</span><span class="operation-desc">In A or B</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="intersection"><span class="operation-card"><span class="operation-symbol">A ∩ B</span><span class="operation-name">Intersection</span><span class="operation-desc">In both sets</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="difference"><span class="operation-card"><span class="operation-symbol">A − B</span><span class="operation-name">Difference</span><span class="operation-desc">In A, not B</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="reverseDifference"><span class="operation-card"><span class="operation-symbol">B − A</span><span class="operation-name">Reverse difference</span><span class="operation-desc">In B, not A</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="symmetricDifference"><span class="operation-card"><span class="operation-symbol">A △ B</span><span class="operation-name">Symmetric difference</span><span class="operation-desc">In one set only</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="subset"><span class="operation-card"><span class="operation-symbol">A ⊆ B</span><span class="operation-name">Subset</span><span class="operation-desc">Is every A in B?</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="equality"><span class="operation-card"><span class="operation-symbol">A = B</span><span class="operation-name">Equality</span><span class="operation-desc">Same elements?</span></span></label>
+              <label class="operation-option"><input type="radio" name="operation" value="cartesianProduct"><span class="operation-card"><span class="operation-symbol">A × B</span><span class="operation-name">Cartesian product</span><span class="operation-desc">Ordered pairs</span></span></label>
+            </div>
+          </fieldset>
+
+          <div class="form-error hidden" id="error-message" role="alert"></div>
+          <div class="actions">
+            <button class="button button-primary" type="button" id="calculate-button"><span>Calculate result</span><span aria-hidden="true">↗</span></button>
+            <button class="button button-secondary" type="button" id="reset-button">Reset</button>
+          </div>
+          <p class="privacy-note"><span aria-hidden="true">◉</span> Everything runs locally in your browser.</p>
+        </article>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-title" aria-live="polite">
+        <div class="results-heading">
+          <div>
+            <div class="section-kicker">THE BREAKDOWN</div>
+            <h2 id="results-title">Mathematical Explanation &amp; Results</h2>
+          </div>
+          <span class="result-state" id="result-state"><i></i> Ready to explore</span>
+        </div>
+
+        <div class="stats-row" aria-label="Set and result sizes">
+          <div class="stat-card"><span class="stat-label"><i class="legend-dot legend-a"></i> Elements in A</span><strong id="count-a">—</strong></div>
+          <div class="stat-card"><span class="stat-label"><i class="legend-dot legend-b"></i> Elements in B</span><strong id="count-b">—</strong></div>
+          <div class="stat-card stat-result"><span class="stat-label"><i class="legend-dot legend-i"></i> <span id="result-count-label">Result size</span></span><strong id="count-result">—</strong></div>
+        </div>
+
+        <div class="result-content">
+          <div class="result-main">
+            <div class="result-opline"><span class="section-kicker">SELECTED OPERATION</span><span class="result-symbol" id="result-symbol">A ∪ B</span></div>
+            <h3 id="result-operation-name">Union</h3>
+            <div class="result-set" id="result-output"><span class="empty-result">Enter two sets and calculate to see your result.</span></div>
+            <p class="result-explanation" id="result-explanation">The union gathers every distinct element that appears in either set.</p>
+            <p class="dedupe-note hidden" id="dedupe-note"></p>
+          </div>
+          <div class="math-card">
+            <div class="math-card-label"><span class="math-icon">ƒ</span> MATHEMATICAL DEFINITION</div>
+            <div class="math-formula" id="math-formula" aria-label="Mathematical formula">\(A \cup B = \{x \mid x \in A \text{ or } x \in B\}\)</div>
+            <div class="math-divider"></div>
+            <div class="math-detail" id="math-detail">A result contains each element once, even when it appears in both sets.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="about-icon" aria-hidden="true">∩</div>
+        <div>
+          <div class="section-kicker">ABOUT THE PROJECT</div>
+          <h2 id="about-title">Discrete math, in practice.</h2>
+          <p>SETX is a hands-on introduction to set theory, a foundation of Discrete Structures. Explore membership, subset relations, Boolean comparisons, and Cartesian products through immediate calculations and a visual model. All set processing happens right here in your browser.</p>
+          <div class="concept-tags"><span>Set theory</span><span>Logic &amp; relations</span><span>Ordered pairs</span><span>Discrete Structures</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span><span>SET<span class="brand-accent">X</span></span></a><span>Built for curious minds · Discrete Structures</span><a href="#top">Back to top ↑</a></footer>
+  </div>
+</body>
+</html>
